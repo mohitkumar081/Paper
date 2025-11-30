@@ -1,0 +1,75 @@
+CREATE TABLE product (
+  product_id NUMBER PRIMARY KEY,
+  product_name VARCHAR2(50),
+  price NUMBER
+);
+
+CREATE TABLE inventory (
+  product_id NUMBER REFERENCES product(product_id),
+  quantity NUMBER,
+  CONSTRAINT inv_pk PRIMARY KEY(product_id)
+);
+
+
+SET TRANSACTION NAME 'inventory_mgmt';
+
+INSERT INTO product (product_id, product_name, price)
+VALUES (101, 'Laptop', 150000);
+
+
+INSERT INTO inventory (product_id, quantity)
+VALUES (101, 10);
+
+SAVEPOINT sp_inventory_added;
+
+
+UPDATE inventory
+SET quantity = quantity - 12
+WHERE product_id = 101;
+
+
+SELECT quantity FROM inventory WHERE product_id = 101;
+ROLLBACK TO SAVEPOINT sp_inventory_added;
+
+
+
+
+
+
+
+
+CREATE TABLE persons (
+    personID NUMBER PRIMARY KEY,
+    firstName VARCHAR2(50),
+    lastName VARCHAR2(50),
+    address VARCHAR2(100),
+    city VARCHAR2(50),
+    age NUMBER
+);
+
+
+
+SET TRANSACTION NAME 'person_txn';
+
+INSERT INTO persons VALUES (1, 'Ali',    'Khan',     'Street 1', 'Karachi', 22);
+INSERT INTO persons VALUES (2, 'Sara',   'Malik',    'Street 2', 'Lahore',  25);
+INSERT INTO persons VALUES (3, 'Ahmed',  'Raza',     'Street 3', 'Islamabad', 30);
+INSERT INTO persons VALUES (4, 'Hina',   'Shah',     'Street 4', 'Karachi', 28);
+INSERT INTO persons VALUES (5, 'Bilal',  'Iqbal',    'Street 5', 'Multan',   26);
+
+SAVEPOINT sp1;
+
+INSERT INTO persons VALUES (6, 'Usman',  'Sheikh',    'Street 6', 'Lahore',   27);
+INSERT INTO persons VALUES (7, 'Erum',   'Akhtar',    'Street 7', 'Karachi',  24);
+INSERT INTO persons VALUES (8, 'Zain',   'Butt',      'Street 8', 'Quetta',   29);
+INSERT INTO persons VALUES (9, 'Farah',  'Asif',      'Street 9', 'Peshawar', 23);
+INSERT INTO persons VALUES (10,'Shoaib', 'Rashid',    'Street 10','Hyderabad',31);
+
+
+
+UPDATE persons
+SET firstName = 'Rida'
+WHERE personID = 7 AND firstName = 'Erum';
+
+
+ROLLBACK TO SAVEPOINT sp1;

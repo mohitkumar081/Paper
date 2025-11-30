@@ -1,0 +1,510 @@
+----create audit table
+create Table region_auditInsert(
+      regionID NUMBER,
+      actionDate DATE,
+      action Varchar2(100)
+);
+
+CREATE OR REPLACE TRIGGER region_insert
+AFTER INSERT ON REGIONS
+FOR EACH ROW
+BEGIN
+    INSERT INTO region_auditInsert(regionID, actionDate, action)
+    VALUES (:NEW.region_id, SYSDATE, 'REGION INSERTED');
+END;
+/
+INSERT INTO REGIONS VALUES (999, 'TEST');
+select * from  region_auditInsert;
+
+
+
+-----------------------------------------------------------------------------------
+
+
+
+----update
+
+CREATE TABLE region_auditInsert (
+  REGIONID NUMBER,
+  ACTIONDATE DATE,
+  ACTION VARCHAR2(100)
+);
+
+CREATE OR REPLACE TRIGGER region_update
+AFTER UPDATE ON REGIONS
+FOR EACH ROW
+BEGIN
+  INSERT INTO region_auditInsert (REGIONID, ACTIONDATE, ACTION)
+  VALUES (:NEW.REGION_ID, SYSDATE, 'UPDATE FROM "' || :OLD.REGION_NAME || '" TO "' || :NEW.REGION_NAME || '"');
+END;
+/
+
+UPDATE regions
+SET region_name = 'America'
+WHERE region_id = 2;
+
+SELECT * FROM region_auditInsert;
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------
+-------delete trigger
+
+CREATE OR REPLACE TRIGGER trg_region_delete
+AFTER DELETE ON regions
+FOR EACH ROW
+BEGIN
+  INSERT INTO region_audit (regionid, actiondate, action)
+  VALUES (:OLD.region_id, SYSDATE,
+  'Region deleted: ' || :OLD.region_name);
+END;
+/
+
+
+DELETE FROM regions
+WHERE region_id = 999;
+
+
+SELECT * FROM region_auditInsert;
+
+
+
+
+
+-------------------------------------------------------------------------------
+
+
+
+
+
+----implement all
+CREATE OR REPLACE TRIGGER trg_region_all
+AFTER INSERT OR UPDATE OR DELETE ON regions
+FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    INSERT INTO region_audit (regionid, actiondate, action)
+    VALUES (:NEW.region_id, SYSDATE,'Inserted: ' || :NEW.region_name);
+
+  ELSIF UPDATING THEN
+   INSERT INTO region_audit (regionid, actiondate, action)
+   VALUES (:OLD.region_id, SYSDATE,'Updated: ' || :OLD.region_name || ' → ' || :NEW.region_name);
+
+  ELSIF DELETING THEN
+    INSERT INTO region_audit (regionid, actiondate, action)
+    VALUES (:OLD.region_id, SYSDATE,'Deleted: ' || :OLD.region_name);
+  END IF;
+END;
+/
+
+
+INSERT INTO regions (region_id, region_name)
+VALUES (1900, 'Audit Test Region');
+
+SELECT * FROM region_audit
+WHERE regionid = 1900;
+
+UPDATE regions
+SET region_name = 'Audit Test Region Updated'
+WHERE region_id = 1900;
+
+SELECT * FROM region_audit
+WHERE regionid = 1900;
+
+---------------------------------------------------------------------------------------
+
+
+
+
+
+-------------------------------------------
+---BEFORE uppercase
+CREATE OR REPLACE TRIGGER region_uppercase
+BEFORE UPDATE ON regions
+FOR EACH ROW
+BEGIN
+
+  :NEW.region_name := UPPER(:NEW.region_name);
+END;
+/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--------------------------------------------------------------
+----CUSTOM TABLE
+
+CREATE TABLE PRODUCTS(
+              product_id NUMBER PRIMARY KEY,
+              product_name VARCHAR2(50),
+              price NUMBER,
+              quantity NUMBER
+              
+);
+
+CREATE TABLE product_audit (
+  product_id NUMBER,
+  action_date DATE,
+  action VARCHAR2(100)
+);
+
+
+CREATE OR REPLACE TRIGGER check_product
+BEFORE INSERT ON PRODUCTS
+FOR EACH ROW
+
+BEGIN
+    IF :NEW.price<0 THEN
+         RAISE_APPLICATION_ERROR(-20001,'salary cannot be negative');
+    END IF;
+    
+     IF :NEW.quantity<0 THEN
+         RAISE_APPLICATION_ERROR(-20001,'quantity cannot be negative');
+    END IF;
+    
+    
+END;
+/
+CREATE OR REPLACE TRIGGER product_update_audit
+AFTER UPDATE ON products
+FOR EACH ROW
+BEGIN
+    -- Audit for name change
+    IF :OLD.product_name != :NEW.product_name THEN
+        INSERT INTO product_audit(product_id, action_date, action)
+        VALUES(:NEW.product_id, SYSDATE, 
+               'Updated product name from "' || :OLD.product_name || '" to "' || :NEW.product_name || '"');
+    END IF;
+
+    -- Log if quantity < 5
+    IF :NEW.quantity < 5 THEN
+        INSERT INTO product_audit(product_id, action_date, action)
+        VALUES(:NEW.product_id, SYSDATE, 
+               'Warning: Quantity less than 5, current quantity=' || :NEW.quantity);
+    END IF;
+END;
+/
+
+
+
+
+
+CREATE OR REPLACE TRIGGER product_delete_audit
+AFTER DELETE ON products
+FOR EACH ROW
+BEGIN
+  INSERT INTO product_audit (product_id, action_date, action)
+  VALUES (:OLD.product_id, SYSDATE, 'Deleted product "' || :OLD.product_name || '"');
+END;
+/
+
+
+
+
+INSERT INTO products (product_id, name, price, quantity) VALUES (1, 'Laptop', 50000, -10);
+INSERT INTO products (product_id, name, price, quantity) VALUES (2, 'Mouse', 1500, 50);
+
+
+
+
+
+
+
+
+
+--------------------------------------------------------
+----create backup table
+CREATE TABLE region_backup AS SELECT * FROM regions WHERE 1=2;
+
+CREATE OR REPLACE TRIGGER region_backup
+AFTER INSERT OR UPDATE OR DELETE ON regions
+FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    INSERT INTO region_backup (region_id, region_name)
+    VALUES (:NEW.region_id, :NEW.region_name);
+
+  ELSIF UPDATING THEN
+    UPDATE region_backup
+    SET region_name = :NEW.region_name
+    WHERE region_id = :OLD.region_id;
+
+  ELSIF DELETING THEN
+    DELETE FROM region_backup
+    WHERE region_id = :OLD.region_id;
+  END IF;
+END;
+/
+
+
+-- Insert
+INSERT INTO regions(region_id, region_name) VALUES (1, 'Asia');
+
+-- Update
+UPDATE regions SET region_name='South Asia' WHERE region_id=1;
+
+-- Delete
+DELETE FROM regions WHERE region_id=1;
+
+-- Check backup
+SELECT * FROM region_backup;
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------
+
+
+
+                       --   DDL
+                       
+                
+------------------------------------------------------------------------------------------------------------
+
+----schema ddl
+CREATE TABLE ddl_auditSc(
+              username VARCHAR2(30),
+              ddl_action VARCHAR2(30),
+              object_name VARCHAR2(30),
+              object_type VARCHAR2(30),
+              action_date DATE
+                
+);
+
+create OR REPLACE TRIGGER schema_audit_trigger
+AFTER DDL ON SCHEMA
+
+BEGIN
+   INSERT INTO ddl_auditSc
+   Values(
+         
+         
+         SYS.LOGIN_USER,
+         SYS.SYSEVENT,
+         SYS.DICTIONARY_OBJ_NAME,
+         SYS.DICTIONARY_OBJ_TYPE,
+         SYSDATE
+        
+         
+   );
+                          
+END;
+/
+
+CREATE TABLE test_table1(id NUMBER);
+
+ALTER TABLE test_table1 ADD (name VARCHAR2(50));
+
+DROP TABLE test_table1;
+
+SELECT * FROM ddl_audit;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---------------------------------------------------------------
+
+
+      ---              Databse EEVENT TRIGER
+      
+------------------------------------------------------------
+CREATE TABLE schema_logon_audit (
+  username VARCHAR2(30),
+  logon_time DATE
+);
+CREATE OR REPLACE TRIGGER schema_logon_trigger
+AFTER LOGON ON SCHEMA
+BEGIN
+   INSERT INTO schema_logon_audit
+   VALUES (USER, SYSDATE);
+END;
+/
+
+
+
+
+----LOGOF
+CREATE TABLE hr_evnt_audit (
+  event_type VARCHAR2(30),
+  dummy1 VARCHAR2(30),
+  dummy2 VARCHAR2(30),
+  logoff_date DATE,
+  logoff_time VARCHAR2(20)
+);
+CREATE OR REPLACE TRIGGER log_off_audit
+BEFORE LOGOFF ON SCHEMA
+BEGIN
+  INSERT INTO hr_evnt_audit
+  VALUES (
+     ora_sysevent,        -- LOGOFF
+     NULL,
+     NULL,
+     SYSDATE,
+     TO_CHAR(SYSDATE, 'HH24:MI:SS')
+  );
+END;
+/
+
+
+-----system LOFOF
+
+CREATE TABLE db_evnt_audit(
+  username VARCHAR2(30),
+  event_type VARCHAR2(30),
+  obj_name VARCHAR2(50),
+  obj_type VARCHAR2(50),
+  log_date DATE,
+  log_time VARCHAR2(20)
+);
+
+CREATE OR REPLACE TRIGGER db_lgof_audit
+BEFORE LOGOFF ON DATABASE
+BEGIN
+  INSERT INTO db_evnt_audit
+  VALUES(
+     USER,                   -- user who logged off
+     ora_sysevent,           -- LOGOFF
+     NULL,
+     NULL,
+     SYSDATE,
+     TO_CHAR(SYSDATE, 'HH24:MI:SS')
+  );
+END;
+/
+
+
+
+--------------------------------------------------------------------------------------------------------------------
+CREATE TABLE students (
+  student_id NUMBER PRIMARY KEY,
+  name VARCHAR2(50)
+);
+
+CREATE TABLE results (
+  student_id NUMBER,
+  marks NUMBER
+);
+
+
+Create view student_Info AS
+select s.student_id,s.name,r.marks
+from students s
+join results r
+ON s.student_id = r.student_id;
+
+
+CREATE OR REPLACE TRIGGER trg_student_insert
+INSTEAD OF INSERT ON student_info
+FOR EACH ROW
+BEGIN
+  INSERT INTO students(student_id, name)
+  VALUES(:NEW.student_id, :NEW.name);
+
+  INSERT INTO results(student_id, marks)
+  VALUES(:NEW.student_id, :NEW.marks);
+END;
+/
+
+INSERT INTO student_info VALUES (1, 'Ali', 85);
+
+
+
+
+CREATE OR REPLACE TRIGGER trg_student_update
+INSTEAD OF UPDATE ON student_info
+FOR EACH ROW
+BEGIN
+  UPDATE students 
+  SET name = :NEW.name
+  WHERE student_id = :OLD.student_id;
+
+  UPDATE results
+  SET marks = :NEW.marks
+  WHERE student_id = :OLD.student_id;
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_student_info_delete
+INSTEAD OF DELETE ON student_info
+FOR EACH ROW
+BEGIN
+  DELETE FROM results
+  WHERE student_id = :OLD.student_id;
+
+  DELETE FROM students
+  WHERE student_id = :OLD.student_id;
+END;
+/
+
+
+
+
+
+
+
+
+
+
+
+
+ALTER TABLE employees ADD last_modified DATE;
+
+CREATE OR REPLACE TRIGGER trg_emp_lastmod
+BEFORE UPDATE ON employees
+FOR EACH ROW
+BEGIN
+    :NEW.last_modified := SYSDATE;
+END;
+/
+
+
+
+
+
+
+
+
+
+
+2.2 Prevent DROP or ALTER of a critical table
+CREATE OR REPLACE TRIGGER trg_protect_table
+BEFORE DROP OR ALTER ON SCHEMA
+BEGIN
+    IF ORA_DICT_OBJ_NAME = 'EMPLOYEES' THEN
+        RAISE_APPLICATION_ERROR(-20002, 'You cannot modify EMPLOYEES table!');
+    END IF;
+END;
+/
+
+

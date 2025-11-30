@@ -1,0 +1,1126 @@
+set SERVEROUTPUT ON
+
+DECLARE
+sec_Name varchar2(20) := 'Sec-A';
+course_name varchar2(50) := 'Database System Lab';
+
+BEGIN
+     DBMS_OUTPUT.PUT_LINE('This is :' ||sec_Name || 'and course is :'||course_Name);
+    
+END;
+
+----------------------------------------------------------------------------------------------------------
+
+set SERVEROUTPUT ON
+
+DECLARE
+        a INTEGER := 10;
+        b INTEGER := 20;
+        c INTEGER;
+        d float;
+BEGIN
+     c := a+b;
+     DBMS_OUTPUT.PUT_LINE('Value of C is:' || c);
+     
+     d:= 70.0/3.0;
+     DBMS_OUTPUT.PUT_LINE('Value of d is:' || d);
+     
+END;
+
+-----------------------------------------------------------------------------------------------------------------
+GLOBAL and LOCAL Variable
+
+
+set SERVEROUTPUT ON  
+
+DECLARE 
+    num1 Number := 85;
+    num2 Number := 95;
+
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Value of num1 is:' || num1);
+    DBMS_OUTPUT.PUT_LINE('Value of num 2 is:' || num2);
+    
+    DECLARE
+        num1 Number := 185;
+        num2 Number := 195;
+    BEGIN
+         DBMS_OUTPUT.PUT_LINE('Value of num1 is:' || num1);
+         DBMS_OUTPUT.PUT_LINE('Value of num2 is:' || num2);
+    END;
+    
+END;
+
+------------------------------------------------------------------------------------------------------------------
+
+
+SELECT FROM HR
+
+set SERVEROUTPUT ON  
+
+DECLARE
+    emp_id  employees.employee_ID%TYPE;
+    emp_fname  employees.first_name%TYPE;
+    emp_lname  employees.last_name%TYPE;
+    
+BEGIN
+ select employee_ID,first_name,last_name
+ INTO emp_id,emp_fname,emp_lname
+ from EMPLOYEES
+ where employee_ID = 100;
+ 
+ dbms_output.put_line('EMPLOYEE ID: ' || emp_id);
+ dbms_output.put_line('EMPLOYEE First Name: ' || emp_fname);
+ dbms_output.put_line('EMPLOYEE Last Name: ' || emp_lname);
+ 
+END;
+
+
+--------------------------------------------------------------------------------------------------------
+select Using INNER Joins
+
+set SERVEROUTPUT ON  
+
+DECLARE
+    emp_id  employees.employee_ID%TYPE;
+    emp_fname  employees.first_name%TYPE;
+    emp_lname  employees.last_name%TYPE;
+    dept_name  DEPARTMENTS.DEPARTMENT_NAME%TYPE;
+    emp_salary     EMPLOYEES.salary%TYPE;
+    
+BEGIN
+ select employee_ID,first_name,last_name,Department_name,salary
+ INTO emp_id,emp_fname,emp_lname,dept_name,emp_salary
+ from EMPLOYEES
+ INNER JOIN Departments
+ ON EMPLOYEES.Department_ID = Departments.DEpartment_ID
+ where employee_ID = 100;
+ 
+ dbms_output.put_line('EMPLOYEE ID: ' || emp_id);
+ dbms_output.put_line('EMPLOYEE First Name: ' || emp_fname);
+ dbms_output.put_line('EMPLOYEE Last Name: ' || emp_lname);
+ dbms_output.put_line('Department  Name: ' || dept_name);
+ dbms_output.put_line('Salary: ' || emp_salary);
+ 
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------
+if-else part
+--------------------------------------------------------------------------------------------------------
+
+set SERVEROUTPUT ON 
+
+DECLARE 
+   a Number(2) := 10;
+   
+BEGIN
+     IF(a<20)  THEN
+          dbms_output.put_line('a is less than 20');
+    
+    END IF;
+    dbms_output.put_line('the value of a is:' || a);
+    
+    
+END;
+
+--------------------------------------------------------------------------------------------------
+set SERVEROUTPUT ON 
+
+DECLARE
+    emp_ID employees.employee_ID%TYPE :=100;
+    emp_salary employees.salary%TYPE;
+    
+BEGIN
+   select salary INTO emp_salary  from EMPLOYEES
+   where employee_ID = emp_ID;
+   dbms_output.put_line ('Salary:'||emp_salary);
+   
+   IF(emp_salary>=5000) THEN
+   UPDATE employees set salary = salary+1000   where employee_ID = emp_ID;
+   dbms_output.put_line ('Salary updated');
+   
+END IF;
+dbms_output.put_line ('Salary:'||emp_salary);
+END;
+          
+
+
+-------------------------------------------------------------------------------
+set SERVEROUTPUT ON
+DECLARE 
+   a number(3) := 100; 
+   
+BEGIN 
+   
+   IF( a < 20 ) THEN 
+     
+      dbms_output.put_line('a is less than 20 ' ); 
+   ELSE 
+      dbms_output.put_line('a is not less than 20 ' ); 
+   END IF; 
+   dbms_output.put_line('value of a is : ' || a); 
+END; 
+
+-------------------------------------------------------------------------------------
+IF-ELSE ----->check for insert
+
+SET SERVEROUTPUT ON
+
+DECLARE
+    e_count     NUMBER;
+    -- The variable is named emp_id
+    emp_id      employees.employee_ID%TYPE := 1100;
+    
+BEGIN
+    SELECT COUNT(*) INTO e_count FROM EMPLOYEES WHERE employee_ID = emp_id;
+    
+    IF e_count > 0 THEN
+        dbms_output.put_line('record already exists.');
+    
+    ELSE
+        INSERT INTO employees (employee_id, first_name, last_name, email, phone_number, hire_date, job_id, salary, commission_pct, manager_id, department_id)
+        -- FIX: Changed the typo 'e_id' to the correct variable name 'emp_id'
+        VALUES (emp_id, 'Bruce', 'Austin', 'DAUSTIN7', '590.423.4569', '25-JUN-05', 'IT_PROG', 6000, 0.2, 100, 60);
+        
+    END IF;
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+        emp_id employees.employee_ID%TYPE := 100;
+        emp_salary employees.salary%TYPE;
+BEGIN
+       SELECT salary INTO emp_salary FROM employees WHERE employee_id = emp_id;
+
+   IF (emp_salary <= 15000) THEN
+           UPDATE employees SET salary = emp_salary + 300 WHERE employee_id = emp_id;
+           dbms_output.put_line('Salary Updated: ' || (emp_salary + 300));
+
+   ELSIF (emp_salary > 15000 AND emp_salary <= 20000) THEN
+           UPDATE employees SET salary = emp_salary + 200 WHERE employee_id = emp_id;
+           dbms_output.put_line('Salary Updated: ' || (emp_salary + 200));
+
+   ELSIF (emp_salary > 20000 AND emp_salary <= 25000) THEN
+          UPDATE employees SET salary = emp_salary + 100 WHERE employee_id = emp_id;
+          dbms_output.put_line('Salary Updated: ' || (emp_salary + 100));
+
+   ELSE
+         UPDATE employees SET salary = emp_salary + 400 WHERE employee_id = emp_id;
+         dbms_output.put_line('Salary Updated: ' || (emp_salary + 400));
+
+   END IF;
+END;
+
+
+---------------------------------------------------------------------------------------------------
+
+
+CASE  -----------------------
+SET SERVEROUTPUT ON
+
+DECLARE
+        e_id   employees.EMPLOYEE_ID%TYPE := 100;
+        e_sal  employees.SALARY%TYPE; 
+   
+        e_did  employees.DEPARTMENT_ID%TYPE; 
+    
+BEGIN
+   
+    SELECT salary, DEPARTMENT_ID INTO e_sal, e_did FROM employees WHERE EMPLOYEE_ID = e_id;
+    DBMS_OUTPUT.PUT_LINE('Initial Salary: ' || e_sal || ', Dept ID: ' || e_did);
+
+    
+    CASE e_did 
+        WHEN 80 THEN
+            UPDATE employees SET salary = e_sal + 100  WHERE EMPLOYEE_ID = e_id;
+            DBMS_OUTPUT.PUT_LINE('Dept 80: Raised by 100'); 
+            
+        WHEN 50 THEN
+            UPDATE employees SET salary = e_sal + 200 WHERE EMPLOYEE_ID = e_id;
+            DBMS_OUTPUT.PUT_LINE('Dept 50: Raised by 200'); 
+            
+        WHEN 40 THEN
+            UPDATE employees SET salary = e_sal + 300 WHERE EMPLOYEE_ID = e_id;
+            DBMS_OUTPUT.PUT_LINE('Dept 40: Raised by 300'); 
+            
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('No qualifying Department found (' || e_did || ')');
+            
+    END CASE;
+    
+
+    SELECT salary INTO e_sal FROM employees WHERE EMPLOYEE_ID = e_id;
+    DBMS_OUTPUT.PUT_LINE('New Salary in DB: ' || e_sal);
+    
+END;
+
+
+
+
+
+
+-------------------------------------------------------
+Searched Case
+
+
+
+
+SET SERVEROUTPUT ON
+
+DECLARE
+    e_id   employees.EMPLOYEE_ID%TYPE := 100;
+    e_sal  employees.SALARY%TYPE; 
+    -- FIX 1: Added semicolon (;) for clean variable separation
+    e_did  employees.DEPARTMENT_ID%TYPE; 
+    
+BEGIN
+    -- 1. Data Retrieval
+    SELECT salary, DEPARTMENT_ID 
+    INTO e_sal, e_did 
+    FROM employees 
+    WHERE EMPLOYEE_ID = e_id;
+    
+    -- 2. Searched CASE statement for conditional update
+    CASE
+        -- When the DEPT ID is 80
+        WHEN e_did = 80 THEN
+            UPDATE employees SET salary = e_sal + 100 WHERE EMPLOYEE_ID = e_id;
+            -- FIX 2: Added semicolon (;)
+            DBMS_OUTPUT.PUT_LINE('Salary updated:' || e_sal); 
+            
+        -- When the DEPT ID is 50
+        WHEN e_did = 50 THEN
+            UPDATE employees SET salary = e_sal + 200 WHERE EMPLOYEE_ID = e_id;
+            -- FIX 2: Added semicolon (;)
+            DBMS_OUTPUT.PUT_LINE('Salary updated:' || e_sal); 
+            
+        -- When the DEPT ID is 40
+        WHEN e_did = 40 THEN
+            UPDATE employees SET salary = e_sal + 300 WHERE EMPLOYEE_ID = e_id;
+            -- FIX 2: Added semicolon (;)
+            DBMS_OUTPUT.PUT_LINE('Salary updated:' || e_sal); 
+            
+        ELSE 
+            -- FIX 2: Added semicolon (;)
+            DBMS_OUTPUT.PUT_LINE('No qualifying Department');
+            
+    END CASE;
+    
+    -- Optional: Re-query to show the actual new salary
+    SELECT salary INTO e_sal FROM employees WHERE EMPLOYEE_ID = e_id;
+    DBMS_OUTPUT.PUT_LINE('New Salary in DB: ' || e_sal);
+    
+END;
+/
+
+
+
+
+
+
+
+
+
+
+
+
+-------------------------------------------------------------------------------------------
+                              LOOPS
+-------------------------------------------------------------------------------------------
+SET SERVEROUTPUT ON;
+BEGIN
+  FOR x IN (SELECT first_name, salary FROM employees WHERE department_id = 50)
+  LOOP
+     dbms_output.put_line(x.first_name || ' = ' || x.salary);
+  END LOOP;
+END;
+
+
+
+---------------------------------------------------------------------------
+SET SERVEROUTPUT ON;
+DECLARE
+BEGIN
+  FOR c IN (
+      SELECT EMPLOYEE_ID, FIRST_NAME, SALARY 
+      FROM employees
+      WHERE DEPARTMENT_ID = 90
+  )
+  LOOP
+      DBMS_OUTPUT.PUT_LINE(
+          'Salary for the employee ' || c.FIRST_NAME || ' is: ' || c.SALARY
+      );
+  END LOOP;
+END;
+
+
+------------------------------------------------------------------------------------
+
+
+                          Views  Updeatable
+
+-------------------------------------------------------------------------
+
+Create OR Replace View emp_view AS
+select employee_ID,first_name,salary
+from Employees;
+
+UPDATE emp_view
+SET salary = salary + 500
+WHERE employee_id = 100;
+
+UPDATE emp_view
+SET first_name = 'Ali'
+WHERE employee_id = 150;
+
+
+-----insert into views means insert into base table
+INSERT INTO emp_view (employee_id, first_name, salary)
+VALUES (400, 'Haris', 5000);
+
+DELETE FROM emp_view
+WHERE employee_id = 200;
+
+
+DELETE FROM emp_view
+WHERE salary < 3000;
+
+
+
+
+
+---------------------------------------------------------
+CREATE OR REPLACE VIEW dep50_view AS
+SELECT employee_id, first_name, salary
+FROM employees
+WHERE department_id = 50;
+
+
+UPDATE dep50_view
+SET salary = salary * 1.10;
+
+
+DELETE FROM dep50_view
+WHERE salary > 20000;
+
+--------------------------------------------------------------------------
+CREATE TABLE students (
+    student_id NUMBER PRIMARY KEY,
+    name VARCHAR2(50),
+    department VARCHAR2(20),
+    cgpa NUMBER(3,2)
+);
+
+INSERT INTO students VALUES (1, 'Ali', 'CS', 3.2);
+INSERT INTO students VALUES (2, 'Ayesha', 'IT', 3.8);
+INSERT INTO students VALUES (3, 'Hassan', 'SE', 2.9);
+INSERT INTO students VALUES (4, 'Zara', 'CS', 3.5);
+INSERT INTO students VALUES (5, 'Bilal', 'IT', 2.4);
+
+
+CREATE OR REPLACE VIEW stu_view AS
+SELECT student_id, name, cgpa
+FROM students;
+
+
+UPDATE stu_view
+SET cgpa = 3.6
+WHERE student_id = 1;
+
+
+
+UPDATE stu_view
+SET name = 'Hammad'
+WHERE student_id = 3;
+
+
+INSERT INTO stu_view (student_id, name, cgpa)
+VALUES (6, 'Sana', 3.9);
+
+
+
+DELETE FROM stu_view
+WHERE student_id = 5;
+
+
+
+-----------------------------------------------------------------
+            JOin Based Views
+
+CREATE TABLE students (
+    student_id NUMBER PRIMARY KEY,
+    name VARCHAR2(50),
+    department VARCHAR2(20),
+    cgpa NUMBER(3,2)
+);
+
+INSERT INTO students VALUES (1, 'Ali', 'CS', 3.2);
+INSERT INTO students VALUES (2, 'Ayesha', 'IT', 3.8);
+INSERT INTO students VALUES (3, 'Hassan', 'SE', 2.9);
+INSERT INTO students VALUES (4, 'Zara', 'CS', 3.5);
+INSERT INTO students VALUES (5, 'Bilal', 'IT', 2.4);
+
+
+
+CREATE TABLE dept (
+   dept_id NUMBER PRIMARY KEY,
+   dept_name VARCHAR2(20)
+);
+
+INSERT INTO dept VALUES (1, 'CS');
+INSERT INTO dept VALUES (2, 'IT');
+INSERT INTO dept VALUES (3, 'SE');
+
+
+
+CREATE OR REPLACE VIEW student_details AS
+SELECT s.student_id, s.name, d.dept_name, s.cgpa
+FROM students s
+JOIN dept d
+ON s.department = d.dept_name;
+
+
+UPDATE student_details
+SET name = 'Ali Raza'
+WHERE student_id = 1;
+
+
+DELETE FROM student_details WHERE student_id = 3;
+
+
+
+
+----------------------------------------------------------------------------------------------------------
+
+                            SCALAR FUNCTION
+
+---------------------------------------------------------------------------------------------------------
+create or replace function calaculateSal(dept_ID IN NUMBER)
+
+return NUMBER
+
+IS 
+   totalSalary NUMBER;
+   
+BEGIN 
+     select SUM(salary) INTO totalSalary from EMPLOYEES  
+     where DEPARTMENT_ID = dept_ID;
+     
+     return totalSalary;
+END;
+
+select calaculateSal(80) from DUAL;
+
+
+
+
+-------------------------------------------------------------------------------------------------------
+   cal total salary
+
+
+CREATE OR REPLACE FUNCTION CalculateTOTALSAL
+RETURN NUMBER
+IS
+    total_salary NUMBER;
+BEGIN
+    SELECT SUM(salary)
+    INTO total_salary
+    FROM employees;
+
+    RETURN total_salary;
+END;
+/
+
+select CalculateTOTALSAL from dual;
+
+
+
+
+----------------------------------------------------------------------------------------------
+                              select GPA
+----------------------------------------------------------------------------------------------
+CREATE TABLE students (
+    student_id NUMBER PRIMARY KEY,
+    name VARCHAR2(50),
+    department VARCHAR2(20),
+    cgpa NUMBER(3,2)
+);
+
+INSERT INTO students VALUES (1, 'Ali', 'CS', 3.2);
+INSERT INTO students VALUES (2, 'Ayesha', 'IT', 3.8);
+INSERT INTO students VALUES (3, 'Hassan', 'SE', 2.9);
+INSERT INTO students VALUES (4, 'Zara', 'CS', 3.5);
+INSERT INTO students VALUES (5, 'Bilal', 'IT', 2.4);
+
+
+select *from students;
+
+create or replace function GetCGPA(s_id IN NUMBER)
+
+return NUMBER
+
+IS 
+     GPA NUMBER;
+     
+BEGIN
+      select cgpa INTO GPA from Students
+      where STUDENT_ID = s_id;
+      
+      
+      return GPA;
+      
+END;
+/
+
+select GetCGPA(1) from Dual;
+
+
+------------------------------------------------------------------------------------------
+                         COUNT NUMBER OF CS Student
+
+----------------------------------------------------------------------------------------
+create or replace Function countStu
+
+return NUMBER
+
+is 
+     totalStu Number;
+
+BEGIN
+      select COUNT(*) INTO totalStu from Students where Department = 'CS';
+      
+      return totalStu;
+      
+END;
+/
+
+select countStu from Dual;
+          
+
+
+
+-----------------------------------------------------------------------------------------------
+
+----------------------------------INLINE TABLE Valued FUNCTION---------------------------------
+
+---create object type
+create or replace TYPE emp_object AS OBJECT(
+                  emp_ID NUMBER,
+                  first_name VARCHAR(50),
+                  last_name VARCHAR(50),
+                salary NUMBER
+                 
+);
+/
+create or replace TYPE emp_table AS TABLE OF emp_object;
+/
+
+
+
+
+
+
+
+CREATE OR REPLACE FUNCTION get_hr_employees
+RETURN emp_table
+IS
+    
+    result emp_table := emp_table(); 
+BEGIN
+    SELECT emp_object(employee_id, first_name, last_name, salary)
+    BULK COLLECT INTO result
+    FROM employees
+    WHERE department_id = 40;
+
+    RETURN result;
+END get_hr_employees;
+/
+          
+-- Example Call:
+SELECT * FROM TABLE(get_hr_employees());
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------
+
+                                      --Procedure
+
+----------------------------------------------------------------------------------------------------------
+
+---insert
+
+DROP TABLE student;
+
+CREATE TABLE student(
+    student_id NUMBER,
+    name VARCHAR2(50),
+    department VARCHAR2(20),
+    cgpa NUMBER
+);
+
+CREATE OR REPLACE PROCEDURE insert_student
+(
+    stu_id    NUMBER,
+    stu_name  VARCHAR2,
+    stu_dept  VARCHAR2,
+    stu_cgpa  NUMBER
+)
+AS
+BEGIN
+    INSERT INTO student(student_id, name, department, cgpa)
+    VALUES (stu_id, stu_name, stu_dept, stu_cgpa);
+
+    dbms_output.put_line('Data Inserted');
+END;
+/
+
+EXEC insert_student(101, 'Ali', 'BSCS',2.9);
+
+
+
+
+
+---------------------
+-----Display
+CREATE OR REPLACE PROCEDURE show_salary(
+    p_emp_id IN NUMBER
+)
+IS
+    v_sal NUMBER;
+BEGIN
+    SELECT salary INTO v_sal
+    FROM employees
+    WHERE employee_id = p_emp_id;
+
+    DBMS_OUTPUT.PUT_LINE('Salary = ' || v_sal);
+END;
+/
+
+EXEC show_salary(100);
+
+
+
+----------------------------------------------------------------------------------------
+-----salary using IN-OUT
+
+CREATE OR REPLACE PROCEDURE get_salary
+(
+      emp_id IN Number,
+      emp_salary OUT NUMBER
+)
+IS
+BEGIN
+       select salary INTO emp_salary FROM EMPLOYEES
+       where employee_ID = emp_id;
+END;
+/
+
+DECLARE
+    sal NUMBER;
+
+BEGIN 
+      get_salary(101,sal);
+      dbms_output.put_line('Salary:' ||sal);
+
+END;
+/
+
+
+
+
+
+
+
+
+----update salary
+CREATE OR REPLACE PROCEDURE update_salary(
+    p_emp_id IN NUMBER,
+    p_new_sal IN NUMBER
+)
+IS
+BEGIN
+    UPDATE employees
+    SET salary = p_new_sal
+    WHERE employee_id = p_emp_id;
+
+    DBMS_OUTPUT.PUT_LINE('Salary updated successfully');
+END;
+/
+
+
+EXEC update_salary(101, 50000);
+
+
+
+
+
+
+
+
+
+
+CREATE OR REPLACE PROCEDURE delete_employee(
+    p_emp_id IN NUMBER
+)
+IS
+BEGIN
+    DELETE FROM employees
+    WHERE employee_id = p_emp_id;
+
+    DBMS_OUTPUT.PUT_LINE('Employee deleted successfully');
+END;
+/
+
+EXEC delete_employee(200);
+
+
+
+
+
+
+
+
+
+
+CREATE OR REPLACE PROCEDURE check_salary(
+    p_emp_id IN NUMBER
+)
+IS
+    v_sal NUMBER;
+BEGIN
+    SELECT salary INTO v_sal
+    FROM employees
+    WHERE employee_id = p_emp_id;
+
+    IF v_sal > 20000 THEN
+        DBMS_OUTPUT.PUT_LINE('High Salary');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Low Salary');
+    END IF;
+END;
+/
+EXEC check_salary(101);
+
+
+
+
+
+--------------------------------------
+-----CURSOR
+CREATE OR REPLACE PROCEDURE dept_employees(
+    p_dept_id IN NUMBER
+)
+IS
+    CURSOR emp_cur IS
+        SELECT first_name, salary
+        FROM employees
+        WHERE department_id = p_dept_id;
+
+    v_name employees.first_name%TYPE;
+    v_sal  employees.salary%TYPE;
+BEGIN
+    OPEN emp_cur;
+
+    LOOP
+        FETCH emp_cur INTO v_name, v_sal;
+        EXIT WHEN emp_cur%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE('Name: ' || v_name || '  Salary: ' || v_sal);
+    END LOOP;
+
+    CLOSE emp_cur;
+END;
+/
+EXEC dept_employees(90);
+
+
+
+
+
+
+
+
+
+
+
+-------------DIsplay all employee (CURSOR)
+CREATE OR REPLACE PROCEDURE show_all
+IS
+    CURSOR c IS SELECT first_name, salary FROM employees;
+    v_n VARCHAR2(50);
+    v_s NUMBER;
+BEGIN
+    OPEN c;
+    LOOP
+        FETCH c INTO v_n, v_s;
+        EXIT WHEN c%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(v_n || ' ' || v_s);
+    END LOOP;
+    CLOSE c;
+END;
+/
+
+
+
+
+---Print EVEN Numbers
+CREATE OR REPLACE PROCEDURE print_even(p_n NUMBER)
+IS
+BEGIN
+    FOR i IN 1..p_n LOOP
+        IF MOD(i,2)=0 THEN DBMS_OUTPUT.PUT_LINE(i); END IF;
+    END LOOP;
+END;
+/
+
+EXEC print_even(5);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------
+
+----task1
+
+CREATE OR REPLACE PROCEDURE calculateBonus_old(emp_ID IN NUMBER)
+
+IS 
+     bonus_salary NUMBER;
+
+BEGIN
+      select salary into bonus_salary from Employees
+      where employee_ID = emp_ID;
+      
+      IF bonus_salary IS NULL THEN
+              bonus_salary := 0;
+             dbms_output.put_line('Updated Salary:'||bonus_salary);
+      
+       ELSIF bonus_salary <1000 THEN
+             bonus_salary := bonus_salary+ bonus_salary*0.1;
+             dbms_output.put_line('Updated Salary:'||bonus_salary);
+             
+      ELSIF bonus_salary >1000 AND bonus_salary<1500 THEN
+             bonus_salary := bonus_salary+ bonus_salary*0.15;
+             dbms_output.put_line('Updated Salary:'||bonus_salary);
+             
+       ELSE
+             
+             bonus_salary := bonus_salary+ bonus_salary*0.2;
+             dbms_output.put_line('Updated Salary:'||bonus_salary);
+        END IF;
+END;
+/
+
+EXEC   calculateBonus_old(101);
+
+
+
+
+
+
+
+-------------------------------------------------------------------
+------task2
+create or replace PROCEDURE update_sal(emp_ID IN NUMBER)
+
+IS
+    update_salary  employees.salary%TYPE;
+    commision employees.commission_pct%TYPE;
+    
+BEGIN
+       select salary,commission_pct INTO update_salary,commision from EMPLOYEES
+       where employee_ID = emp_ID;
+       
+       IF commision IS NULL THEN
+             
+            dbms_output.put_line('Slary NOT Updated:');
+            
+       ELSE
+       
+            update_salary := update_salary+(commision * update_salary);
+            update employees 
+            set salary = update_salary
+            where employee_ID = emp_ID;
+            dbms_output.put_line('Updated Salary:'||update_salary);
+       
+    END IF;
+    
+END;
+            
+
+
+EXEC  update_sal(1100);
+
+
+-------------------------------------------------------------------
+----task3
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_dept_name  departments.department_name%TYPE;
+BEGIN
+    SELECT department_name
+    INTO v_dept_name
+    FROM departments
+    WHERE department_id = 30;
+
+    dbms_output.put_line('Department Name: ' || v_dept_name);
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        dbms_output.put_line('No such department found.');
+END;
+/
+
+
+
+----task4
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_deptno   NUMBER := 20;   -- argument
+    v_job      jobs.job_title%TYPE;
+BEGIN
+    SELECT j.job_title
+    INTO v_job
+    FROM employees e
+    JOIN jobs j ON e.job_id = j.job_id
+    WHERE e.department_id = v_deptno
+    AND ROWNUM = 1;  -- in case multiple employees work in same dept
+
+    dbms_output.put_line('Job Nature: ' || v_job);
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        dbms_output.put_line('No employee found in dept ' || v_deptno);
+END;
+/
+
+
+
+
+
+
+
+
+
+
+
+-----task10
+CREATE OR REPLACE PROCEDURE sum_range(p_low NUMBER, p_high NUMBER)
+IS
+    v_sum NUMBER := 0;
+BEGIN
+    FOR i IN p_low .. p_high LOOP
+        v_sum := v_sum + i;
+    END LOOP;
+
+    dbms_output.put_line('Sum = ' || v_sum);
+END;
+/
+
+
+
+
+
+
+----VIEWS
+CREATE OR REPLACE VIEW emp_designation_count AS
+SELECT j.job_title AS designation, COUNT(*) AS emp_count
+FROM employees e
+JOIN jobs j ON e.job_id = j.job_id
+GROUP BY j.job_title;
+
+CREATE OR REPLACE VIEW emp_except_king AS
+SELECT e.employee_id, e.first_name, e.department_id, d.department_name
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id
+WHERE e.last_name <> 'King';
+
+CREATE OR REPLACE VIEW emp_details AS
+SELECT e.employee_id, e.first_name, e.department_id, d.department_name
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id;
+
+
+
+
+SELECT * FROM emp_designation_count;
+SELECT * FROM emp_except_king;
+SELECT * FROM emp_details;
+
+
+
+
+
+
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_sum NUMBER := 0;
+BEGIN
+    FOR i IN 1..100 LOOP
+        v_sum := v_sum + i;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Sum of first 100 numbers = ' || v_sum);
+END;
+/
+
+
+
+
+
+
+

@@ -1,0 +1,113 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+db.books.aggregate([
+  { 
+    $group: { 
+      _id: null, 
+      avgPublicationYear: { $avg: "$publishedYear" } 
+    } 
+  }
+])
+
+
+
+
+
+
+db.books.aggregate([
+  { 
+    $group: { 
+      _id: "$genre", 
+      count: { $sum: 1 } 
+    } 
+  }
+])
+
+
+
+
+db.books.aggregate([
+  { 
+    $group: { 
+      _id: "$genre", 
+      count: { $sum: 1 } 
+    } 
+  },
+  { 
+    $sort: { count: -1 } 
+  }
+])
+
+
+
+----select specific
+db.books.find(
+  {},                       // Selection: all documents
+  { "title": 1, "author": 1, "_id": 0 } // Projection: include title & author, hide _id
+)
+
+
+
+
+
+
+----exclude
+db.books.find(
+  {},            // Select all documents
+  { "ISBN": 0 }  // Exclude ISBN field
+)
+
+
+
+
+db.books.createIndex({ "title": "text", "author": "text" })
+db.books.find({ $text: { $search: "Road" } })
+
+
+
+db.books.updateMany(
+  {},                        // Selection: all documents
+  { $inc: { rating: 1 } }   // Increment rating by 1
+)
+
+
+db.books.updateOne(
+  { title: "1984" },                 // Selection: only the book "1984"
+  { $inc: { publishedYear: -5 } }    // Decrease publishedYear by 5
+)
+
+
+
+
+db.books.findOneAndUpdate(
+  { "title": "The Great Gatsby" },       // Select the book
+  { $set: { "genre": "Classic" } },      // Update genre field
+  { returnNewDocument: true }            // Return the updated document
+)
+
+
+db.books.findOneAndDelete({ author: "J. K. Rowling" })
+
+
+
+
+db.books.updateMany(
+  { category: "Technology", price: { $lt: 40 } },
+  { $set: { in_stock: false }, $mul: { price: 1 } }  // $mul not needed if price stays same, just using $set if updating price too
+)
+
+
+
+
